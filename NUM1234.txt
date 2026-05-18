@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>لعبة تحكم النقاط - منشئ اللعبة</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Card style */
+        .game-container {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(30, 40, 50, 0.85);
+            backdrop-filter: blur(6px);
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.1);
+            padding: 25px 20px 35px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,215,150,0.4);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin: 0 0 5px 0;
+            color: #FFE6B0;
+            text-shadow: 0 4px 8px #00000030;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #b9d0e0;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #ffda8870;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 6px;
+        }
+
+        /* أقسام */
+        .panel {
+            background: #1e2b32c9;
+            border-radius: 32px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 1px 3px #ffffff1a, 0 6px 12px #00000030;
+            border: 1px solid #ffd27f60;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        input, select, button {
+            font-family: inherit;
+            font-size: 1rem;
+            border-radius: 60px;
+            border: none;
+            padding: 10px 18px;
+            background: #fef9e6;
+            transition: 0.1s linear;
+            font-weight: bold;
+        }
+
+        button {
+            background: #FFC857;
+            color: #1e2f3c;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 3px 0 #b1620c;
+            transition: 0.07s linear;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b1620c;
+        }
+        .danger-btn {
+            background: #e45c3a;
+            color: white;
+            box-shadow: 0 3px 0 #732c12;
+        }
+        .win-btn {
+            background: #2c9c6e;
+            color: white;
+            box-shadow: 0 3px 0 #146b46;
+        }
+        label {
+            color: #ffeaC0;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .players-area {
+            background: #0f1a1faa;
+            border-radius: 28px;
+            padding: 15px;
+            margin-top: 8px;
+        }
+
+        .player-card {
+            background: #f2e8d5;
+            margin: 12px 0;
+            border-radius: 28px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 6px black;
+            transition: 0.1s;
+        }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 1.25rem;
+            background: #b3a27f40;
+            padding: 0 10px;
+            border-radius: 50px;
+            min-width: 100px;
+        }
+
+        .points-box {
+            background: #2f3e46;
+            color: #ffefcf;
+            padding: 6px 15px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .color-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px black;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            padding: 6px 16px;
+            font-size: 0.9rem;
+        }
+
+        hr {
+            border-color: #ffdc97;
+            margin: 20px 0;
+        }
+
+        .winner-area {
+            background: #00000066;
+            border-radius: 40px;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            color: #ffd966;
+        }
+
+        .switch-mode {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .mode-btn {
+            background: #283b44;
+            color: #f9e2a1;
+            box-shadow: none;
+        }
+        .mode-active {
+            background: #ffb347;
+            color: #1f2c32;
+            box-shadow: 0 0 10px #ffb347;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #a7bfd0;
+            margin-top: 15px;
+        }
+        input[type="number"] {
+            width: 85px;
+        }
+        .inline-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        @media (max-width: 550px) {
+            .player-card { flex-direction: column; align-items: stretch; }
+            .controls { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <h1>🎲 لعبة القائد 🏆</h1>
+    <div style="text-align: center;">⚡ أنشئ اللعبة أو ادخل بكود</div>
+
+    <!-- وضع إنشاء / دخول -->
+    <div class="switch-mode" id="modeSwitch">
+        <button class="mode-btn mode-active" data-mode="creator">👑 أنا المنشئ</button>
+        <button class="mode-btn" data-mode="joiner">🔑 أدخل برمز الصديق</button>
+    </div>
+
+    <!-- منطقة المنشئ (التحكم الكامل) -->
+    <div id="creatorZone" class="panel">
+        <div class="flex-row">
+            <div class="inline-group">
+                <label>🎯 عدد النقاط المستهدفة:</label>
+                <input type="number" id="targetPoints" value="10" min="1" max="99" step="1">
+            </div>
+            <div class="inline-group">
+                <label>👥 عدد اللاعبين:</label>
+                <input type="number" id="playerCount" value="3" min="1" max="6" step="1">
+                <button id="applySettingsBtn">تطبيق الإعدادات</button>
+            </div>
+        </div>
+        <div class="inline-group" style="margin-top: 12px;">
+            <label>👀 رؤية نقاط الآخرين للمشاركين:</label>
+            <select id="visibilityOption">
+                <option value="show">نعم - الجميع يشاهد النقاط</option>
+                <option value="hide" selected>لا - إخفاء نقاط الآخرين (رؤية سرية للمنشئ فقط)</option>
+            </select>
+        </div>
+        <div style="margin-top: 12px;">
+            <label>✨ رمز اللعبة (أرسله لصديق):</label>
+            <div class="flex-row">
+                <input type="text" id="gameCodeDisplay" readonly value="اضغط 'إنشاء جلسة'">
+                <button id="generateSessionBtn">🔄 إنشاء جلسة جديدة</button>
+            </div>
+        </div>
+        <button id="resetGameBtn" class="danger-btn" style="margin-top: 8px; width:100%">🔄 إعادة تعيين اللعبة (مسح كل التقدم)</button>
+    </div>
+
+    <!-- منطقة الدخول (باستخدام كود) -->
+    <div id="joinerZone" class="panel" style="display:none;">
+        <div class="flex-row">
+            <input type="text" id="joinCodeInput" placeholder="أدخل كود اللعبة" style="flex:2">
+            <button id="joinSessionBtn">🚪 دخول إلى اللعبة</button>
+        </div>
+        <div id="joinMessage" style="color:#f3b562; margin-top: 10px; font-size:0.85rem"></div>
+    </div>
+
+    <!-- منطقة اللاعبين والتحكم -->
+    <div class="players-area" id="playersListContainer">
+        <div style="color:#ffcf8a; text-align:center;">✨ سيظهر اللاعبون هنا بعد الإعداد ✨</div>
+    </div>
+
+    <!-- زر الفوز الخاص بالمنشئ (القائد) -->
+    <div id="adminWinZone" style="margin: 10px 0;">
+        <button id="declareWinnerBtn" class="win-btn" style="width:100%; padding:14px;">🏆 إعلان الفوز 🏆</button>
+    </div>
+
+    <!-- منطقة عرض الفائز وتفاصيل -->
+    <div id="winnerDisplay" class="winner-area">
+        💡 لم يتم الإعلان عن فائز بعد
+    </div>
+    <footer>🎮 المنشئ يتحكم بالنقاط + زر الفوز · اللاعبون يرون التحديث مباشرة</footer>
+</div>
+
+<script>
+    // ----- حالات اللعبة العالمية -----
+    let gameState = {
+        gameId: null,               // كود الجلسة
+        isCreatorMode: true,       // واجهة المنشئ ام لاعب عادي
+        targetPoints: 10,
+        players: [],               // { id, name, points, color, adminGivenName? }
+        visibility: "hide",        // "show" او "hide"
+        winnerDeclared: null,      // { playerId, playerName, points }
+        sessionActive: false,
+    };
+
+    // متغيرات لتخزين المستخدم الحالي (في وضع الدخول)
+    let currentJoinerPlayerId = null;
+    let currentPlayerName = "";
+
+    // DOM Elements
+    const creatorZone = document.getElementById('creatorZone');
+    const joinerZone = document.getElementById('joinerZone');
+    const playersContainer = document.getElementById('playersListContainer');
+    const winnerDisplayDiv = document.getElementById('winnerDisplay');
+    const declareWinnerBtn = document.getElementById('declareWinnerBtn');
+    const targetPointsInput = document.getElementById('targetPoints');
+    const playerCountInput = document.getElementById('playerCount');
+    const applySettingsBtn = document.getElementById('applySettingsBtn');
+    const visibilitySelect = document.getElementById('visibilityOption');
+    const gameCodeDisplay = document.getElementById('gameCodeDisplay');
+    const generateSessionBtn = document.getElementById('generateSessionBtn');
+    const resetGameBtn = document.getElementById('resetGameBtn');
+    const joinCodeInput = document.getElementById('joinCodeInput');
+    const joinSessionBtn = document.getElementById('joinSessionBtn');
+    const joinMessage = document.getElementById('joinMessage');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+
+    // وظائف مساعدة لتوليد كود عشوائي
+    function generateRandomCode() {
+        return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    // حفظ الحالة إلى localStorage (محاكاة خادم محلي للمشاركة بين علامات التبويب)
+    function persistGame() {
+        if (gameState.gameId) {
+            const store = JSON.parse(localStorage.getItem('activeGameSessions') || '{}');
+            store[gameState.gameId] = {
+                targetPoints: gameState.targetPoints,
+                players: gameState.players,
+                visibility: gameState.visibility,
+                winnerDeclared: gameState.winnerDeclared,
+                sessionActive: gameState.sessionActive
+            };
+            localStorage.setItem('activeGameSessions', JSON.stringify(store));
+            // أيضا نخزن الحالة الحالية للمستخدم النشط
+            localStorage.setItem(`gameSession_${gameState.gameId}_lastUpdate`, Date.now().toString());
+        }
+    }
+
+    // تحميل جلسة من localStorage باستخدام الكود
+    function loadGameFromCode(code) {
+        const store = JSON.parse(localStorage.getItem('activeGameSessions') || '{}');
+        const session = store[code];
+        if (!session) return null;
+        // استعادة الحالة
+        return {
+            gameId: code,
+            targetPoints: session.targetPoints,
+            players: session.players.slice(),
+            visibility: session.visibility,
+            winnerDeclared: session.winnerDeclared,
+            sessionActive: session.sessionActive
+        };
+    }
+
+    // تحديث واجهة العرض حسب الوضع الحالي (منشئ / لاعب)
+    function renderUI() {
+        if (!gameState.sessionActive) {
+            if(gameState.isCreatorMode) {
+                playersContainer.innerHTML = `<div style="color:#ffcf8a; text-align:center;">⚠️ اضغط "إنشاء جلسة جديدة" لبدء اللعبة ثم أضف لاعبين.</div>`;
+            } else {
+                playersContainer.innerHTML = `<div style="color:#ffcf8a; text-align:center;">🔑 انتظر حتى يقوم المنشئ بتهيئة الجلسة أو انضم برمز صحيح.</div>`;
+            }
+            if(gameState.winnerDeclared) updateWinnerDisplay();
+            return;
+        }
+
+        // عرض قائمة اللاعبين مع مراعاة رؤية النقاط
+        const isAdmin = gameState.isCreatorMode;
+        const hidePointsForPlayers = (gameState.visibility === "hide" && !isAdmin);
+        
+        let html = `<div style="margin-bottom:10px; font-weight:bold;">👥 اللاعبون (الهدف: ${gameState.targetPoints} نقطة)</div>`;
+        if (gameState.players.length === 0) {
+            html += `<div style="background:#222d35; border-radius:20px; padding:12px; text-align:center;">لا يوجد لاعبون بعد، قم بإضافة لاعبين (المنشئ فقط).</div>`;
+        } else {
+            gameState.players.forEach((p, idx) => {
+                let pointDisplay = p.points;
+                if (hidePointsForPlayers && currentJoinerPlayerId !== p.id && !isAdmin) {
+                    pointDisplay = "❓";
+                }
+                let isCurrentPlayer = (currentJoinerPlayerId === p.id);
+                html += `
+                    <div class="player-card" style="border-right: 6px solid ${p.color || '#FFB347'}">
+                        <div class="color-badge" style="background: ${p.color || '#aaaaaa'}"></div>
+                        <div class="player-name">${p.name} ${isCurrentPlayer ? '(أنت)' : ''}</div>
+                        <div class="points-box">⭐ ${pointDisplay}</div>
+                        <div class="controls">
+                            ${ isAdmin ? `
+                                <button class="add-points" data-id="${p.id}" data-delta="1">➕ +1</button>
+                                <button class="add-points" data-id="${p.id}" data-delta="-1" style="background:#e67e22;">➖ -1</button>
+                                <button class="set-color" data-id="${p.id}" style="background:#6c5b7b;">🎨 لون</button>
+                            ` : '' }
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        if (isAdmin && gameState.sessionActive) {
+            html += `<div style="margin-top: 12px;"><button id="addNewPlayerBtn" style="background:#47a3b5;">➕ إضافة لاعب جديد (باسم مخصص)</button></div>`;
+        }
+        playersContainer.innerHTML = html;
+
+        // إضافة الأحداث للأزرار التي تم إنشاؤها ديناميكيًا
+        if (isAdmin) {
+            document.querySelectorAll('.add-points').forEach(btn => {
+                btn.removeEventListener('click', handlePointChange);
+                btn.addEventListener('click', handlePointChange);
+            });
+            document.querySelectorAll('.set-color').forEach(btn => {
+                btn.removeEventListener('click', handleColorPick);
+                btn.addEventListener('click', handleColorPick);
+            });
+            const addPlayerBtn = document.getElementById('addNewPlayerBtn');
+            if (addPlayerBtn) addPlayerBtn.addEventListener('click', () => addNewPlayerByCreator());
+        }
+        updateWinnerDisplay();
+        persistGame();   // حفظ أي تغيير
+    }
+
+    function handlePointChange(e) {
+        const btn = e.currentTarget;
+        const playerId = btn.getAttribute('data-id');
+        const delta = parseInt(btn.getAttribute('data-delta'));
+        if (isNaN(delta)) return;
+        const player = gameState.players.find(p => p.id === playerId);
+        if (player) {
+            let newPoints = player.points + delta;
+            if (newPoints < 0) newPoints = 0;
+            player.points = newPoints;
+            renderUI();
+            // تحقق أوتوماتيكي: عند وصول أي لاعب للهدف ندعو المنشئ بالضغط على زر الفوز لكن لا نصر آلي احتراماً لرغبة المنشئ
+        }
+    }
+
+    function handleColorPick(e) {
+        const btn = e.currentTarget;
+        const playerId = btn.getAttribute('data-id');
+        const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+        const player = gameState.players.find(p => p.id === playerId);
+        if (player) {
+            player.color = randomColor;
+            renderUI();
+        }
+    }
+
+    function addNewPlayerByCreator() {
+        let newName = prompt("أدخل اسم اللاعب الجديد:", `لاعب ${gameState.players.length+1}`);
+        if (!newName) newName = `لاعب${gameState.players.length+1}`;
+        const newId = 'p_' + Date.now() + '_' + Math.floor(Math.random()*10000);
+        const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+        gameState.players.push({
+            id: newId,
+            name: newName,
+            points: 0,
+            color: randomColor
+        });
+        renderUI();
+    }
+
+    function updateWinnerDisplay() {
+        if (gameState.winnerDeclared) {
+            winnerDisplayDiv.innerHTML = `🏆 الفائز: ${gameState.winnerDeclared.playerName} 🎉 برصيد ${gameState.winnerDeclared.points} نقطة! 🏆`;
+        } else {
+            winnerDisplayDiv.innerHTML = `✨ لا يوجد فائز بعد، عند وصول أحد للهدف ${gameState.targetPoints} نقطة اضغط "إعلان الفوز" ✨`;
+        }
+    }
+
+    // إعلان الفوز (فقط للمنشئ)
+    function declareWinner() {
+        if (!gameState.sessionActive) {
+            alert("اللعبة غير نشطة, أنشئ جلسة أولاً.");
+            return;
+        }
+        if (!gameState.isCreatorMode) {
+            alert("أنت لست المنشئ! فقط المنشئ يستطيع إعلان الفوز.");
+            return;
+        }
+        // تحديد اللاعب الذي وصل أو تجاوز الهدف
+        let qualified = gameState.players.filter(p => p.points >= gameState.targetPoints);
+        if (qualified.length === 0) {
+            alert(`لم يصل أي لاعب إلى ${gameState.targetPoints} نقطة بعد. قم بمنح النقاط ثم أعلن الفوز.`);
+            return;
+        }
+        // ترتيب حسب الأعلى نقطة (لو عدة)
+        qualified.sort((a,b) => b.points - a.points);
+        const winner = qualified[0];
+        gameState.winnerDeclared = {
+            playerId: winner.id,
+            playerName: winner.name,
+            points: winner.points
+        };
+        renderUI();
+        // إظهار رسالة على الشاشة
+        winnerDisplayDiv.innerHTML = `🏆 أعلن القائد فوز ${winner.name} برصيد ${winner.points} نقطة 🎉🎉`;
+        persistGame();
+    }
+
+    // إنشاء جلسة جديدة من قبل المنشئ
+    function createNewSession() {
+        const newCode = generateRandomCode();
+        gameState.gameId = newCode;
+        gameState.isCreatorMode = true;
+        gameState.sessionActive = true;
+        gameState.targetPoints = parseInt(targetPointsInput.value) || 10;
+        gameState.visibility = visibilitySelect.value;
+        gameState.winnerDeclared = null;
+        // إعادة تعيين اللاعبين بناءً على العدد المختار
+        const count = Math.min(parseInt(playerCountInput.value) || 2, 6);
+        gameState.players = [];
+        for(let i=1; i<=count; i++) {
+            const defaultColors = ["#F9A26C", "#6C91B2", "#79B06F", "#D96C6C", "#B56A99", "#5D9B9B"];
+            gameState.players.push({
+                id: `p_${Date.now()}_${i}`,
+                name: `لاعب ${i}`,
+                points: 0,
+                color: defaultColors[(i-1) % defaultColors.length]
+            });
+        }
+        gameCodeDisplay.value = newCode;
+        renderUI();
+        persistGame();
+        // تحديث وضع الجلسة لكل منشئ
+        alert(`تم إنشاء اللعبة! رمز الدخول: ${newCode}\nأرسله لأصدقائك للدخول.`);
+    }
+
+    // الدخول كصديق باستخدام كود
+    function joinSessionByCode(code) {
+        if (!code) {
+            joinMessage.innerText = "يرجى إدخال الكود.";
+            return false;
+        }
+        const sessionData = loadGameFromCode(code);
+        if (!sessionData) {
+            joinMessage.innerText = "❌ كود غير صحيح أو الجلسة منتهية.";
+            return false;
+        }
+        // الدخول ناجح
+        gameState.gameId = code;
+        gameState.targetPoints = sessionData.targetPoints;
+        gameState.players = sessionData.players.slice();
+        gameState.visibility = sessionData.visibility;
+        gameState.winnerDeclared = sessionData.winnerDeclared;
+        gameState.sessionActive = sessionData.sessionActive;
+        gameState.isCreatorMode = false;
+        
+        // إنشاء هوية لهذا اللاعب إذا لم يكن موجوداً (تجنب تكرار الاسم)
+        let playerExists = false;
+        // إذا أردنا أن يختار اللاعب لونه واسمه: نعطيه خيار تحديد اسمه قبل الدخول
+        let desiredName = prompt("أدخل اسمك للعبة:", `صديق_${Math.floor(Math.random()*100)}`);
+        if(!desiredName) desiredName = "زائر";
+        // التحقق ما إذا كان الاسم موجود من قبل بنفس الاسم (يمكن التسامح)
+        let newPlayerId = 'join_' + Date.now() + '_' + Math.floor(Math.random()*10000);
+        let chosenColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+        // إضافة اللاعب الجديد إلى قائمة اللاعبين (المنشئ يمكنه إضافة لكن هنا نضيف اللاعب نفسه)
+        // لكن لمنع ازدواجية يجب أن نتحقق مما إذا كان هذا اللاعب قد انضم سابقاً؟ نضيف دائمًا لاعب جديد بجلسة حية.
+        // لكن لضمان عدم إضافة كل مرة يتم إعادة الدخول -> لكن لكل متصفح فريد نضيفه.
+        const newPlayer = {
+            id: newPlayerId,
+            name: desiredName,
+            points: 0,
+            color: chosenColor
+        };
+        gameState.players.push(newPlayer);
+        currentJoinerPlayerId = newPlayerId;
+        currentPlayerName = desiredName;
+        // حفظ الجلسة بعد الإضافة
+        persistGame();
+        joinMessage.innerText = `✅ دخلت بنجاح! مرحباً ${desiredName}`;
+        renderUI();
+        // بدء مراقبة التغييرات الدورية (محاكاة تزامن)
+        startPeriodicSync();
+        return true;
+    }
+
+    let syncInterval = null;
+    function startPeriodicSync() {
+        if(syncInterval) clearInterval(syncInterval);
+        if(!gameState.gameId) return;
+        syncInterval = setInterval(() => {
+            if(!gameState.gameId) return;
+            const fresh = loadGameFromCode(gameState.gameId);
+            if(fresh) {
+                // تحديث الحالة المحلية دون مسح الهوية الحالية للاعب (المنضمة)
+                const oldWinner = gameState.winnerDeclared;
+                gameState.targetPoints = fresh.targetPoints;
+                gameState.visibility = fresh.visibility;
+                gameState.winnerDeclared = fresh.winnerDeclared;
+                // دمج اللاعبين: الحفاظ على اللاعب الحالي وبياناته
+                if(!gameState.isCreatorMode && currentJoinerPlayerId) {
+                    // الحفاظ على نقاط اللاعب الحالي ومعلوماته من الخادم؟ لكن النقاط قد تتغير من المنشئ.
+                    // نريد مزامنة كاملة للاعبين لكن مع الاحتفاظ باللاعب الحالي نفسه في القائمة
+                    let existingCurrent = fresh.players.find(p => p.id === currentJoinerPlayerId);
+                    if(existingCurrent) {
+                        // تحديث بياناته
+                        let myFresh = existingCurrent;
+                        // تحديث المصفوفة
+                        gameState.players = fresh.players.map(p => {
+                            if(p.id === currentJoinerPlayerId) return {...p, name: currentPlayerName, color: p.color || myFresh.color };
+                            return p;
+                        });
+                    } else {
+                        // أضف نفسي إذا حذفني المنشئ؟ نعيد إضافته باعتدال
+                        if(!fresh.players.some(p=>p.id === currentJoinerPlayerId)){
+                            gameState.players = fresh.players;
+                            gameState.players.push({ id: currentJoinerPlayerId, name: currentPlayerName, points: 0, color: '#ffaa55'});
+                        } else {
+                            gameState.players = fresh.players;
+                        }
+                    }
+                } else {
+                    gameState.players = fresh.players;
+                }
+                renderUI();
+            }
+        }, 1500);
+    }
+
+    // إعادة تعيين اللعبة (للمنشئ)
+    function resetGame() {
+        if(!gameState.isCreatorMode) { alert("فقط المنشئ يمكنه إعادة التعيين"); return; }
+        if(gameState.gameId) {
+            const store = JSON.parse(localStorage.getItem('activeGameSessions') || '{}');
+            delete store[gameState.gameId];
+            localStorage.setItem('activeGameSessions', JSON.stringify(store));
+        }
+        gameState.players.forEach(p => p.points = 0);
+        gameState.winnerDeclared = null;
+        renderUI();
+        persistGame();
+    }
+
+    // تبديل وضع المنشئ/دخول
+    function switchMode(mode) {
+        if(mode === 'creator') {
+            gameState.isCreatorMode = true;
+            creatorZone.style.display = 'block';
+            joinerZone.style.display = 'none';
+            if(syncInterval) clearInterval(syncInterval);
+            // إذا لم تكن جلسة نشطة للمنشئ نعرض
+            if(!gameState.sessionActive) renderUI();
+            else renderUI();
+        } else {
+            gameState.isCreatorMode = false;
+            creatorZone.style.display = 'none';
+            joinerZone.style.display = 'block';
+            renderUI();
+        }
+    }
+
+    // أحداث
+    generateSessionBtn.addEventListener('click', () => { createNewSession(); switchMode('creator'); });
+    applySettingsBtn.addEventListener('click', () => {
+        if(!gameState.isCreatorMode) { alert("فقط المنشئ يعدل الإعدادات"); return; }
+        if(gameState.sessionActive){
+            gameState.targetPoints = parseInt(targetPointsInput.value) || 10;
+            gameState.visibility = visibilitySelect.value;
+            renderUI();
+            persistGame();
+        } else { alert("أنشئ جلسة أولاً"); }
+    });
+    resetGameBtn.addEventListener('click', resetGame);
+    declareWinnerBtn.addEventListener('click', declareWinner);
+    joinSessionBtn.addEventListener('click', () => {
+        const code = joinCodeInput.value.trim().toUpperCase();
+        joinSessionByCode(code);
+    });
+    modeBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            modeBtns.forEach(b => b.classList.remove('mode-active'));
+            btn.classList.add('mode-active');
+            const mode = btn.getAttribute('data-mode');
+            switchMode(mode);
+        });
+    });
+    // بدء الحالة الابتدائية
+    function init() {
+        gameState.isCreatorMode = true;
+        gameState.sessionActive = false;
+        creatorZone.style.display = 'block';
+        joinerZone.style.display = 'none';
+        renderUI();
+    }
+    init();
+</script>
+</body>
+</html>
